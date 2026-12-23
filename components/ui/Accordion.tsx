@@ -1,60 +1,32 @@
-"use client";
-
-import { useState } from "react";
-import { cn } from "@/lib/cn";
+import "@/app/inner.css";
 
 export type AccordionItem = { question: string; answer: string };
 
 /**
- * Single-open FAQ accordion (CLAUDE.md §7). `paper-deep` background per
- * item, +/– icon rotates 45° on open (200ms — within the accordion
- * duration budget).
+ * Single-open FAQ accordion (CLAUDE.md §7) built on native <details name>, so
+ * every answer opens with JavaScript off. +/- icon rotates 45° on open.
  */
 export function Accordion({ items }: { items: AccordionItem[] }) {
-  const [openIndex, setOpenIndex] = useState<number | null>(0);
-
   return (
     <div className="flex flex-col gap-3">
-      {items.map((item, i) => {
-        const isOpen = openIndex === i;
-        return (
-          <div key={item.question} className="overflow-hidden rounded-xl bg-paper-deep">
-            <button
-              type="button"
-              aria-expanded={isOpen}
-              onClick={() => setOpenIndex(isOpen ? null : i)}
-              className="flex w-full items-center justify-between gap-4 rounded-xl px-5 py-4 text-left focus-visible:outline-offset-[-2px] md:px-6 md:py-5"
+      {items.map((item, i) => (
+        <details key={item.question} name="faq" open={i === 0} className="group rounded-xl bg-paper-deep">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-6 rounded-xl px-5 py-5 focus-visible:outline-offset-[-2px] md:px-8 md:py-7 [&::-webkit-details-marker]:hidden">
+            <span className="font-display text-[19px] font-bold leading-[1.25] md:text-[26px]">{item.question}</span>
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden="true"
+              className="shrink-0 transition-transform duration-200 ease-out group-open:rotate-45 motion-reduce:transition-none"
             >
-              <span className="font-display text-[16px] font-bold text-ink md:text-[18px]">
-                {item.question}
-              </span>
-              <span
-                aria-hidden="true"
-                className={cn(
-                  "flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-paper text-ink transition-transform duration-200 ease-out",
-                  isOpen && "rotate-45",
-                )}
-              >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
-                </svg>
-              </span>
-            </button>
-            <div
-              className={cn(
-                "grid transition-[grid-template-rows] duration-200 ease-out",
-                isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
-              )}
-            >
-              <div className="overflow-hidden">
-                <p className="px-5 pb-5 text-[15px] leading-[1.6] text-ink-soft md:px-6 md:pb-6">
-                  {item.answer}
-                </p>
-              </div>
-            </div>
-          </div>
-        );
-      })}
+              <path d="M12 4v16M4 12h16" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+            </svg>
+          </summary>
+          <p className="faq-answer t-lead max-w-[62ch] px-5 pb-6 text-ink-soft md:px-8 md:pb-8">{item.answer}</p>
+        </details>
+      ))}
     </div>
   );
 }

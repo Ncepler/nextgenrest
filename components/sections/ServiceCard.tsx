@@ -1,47 +1,43 @@
 import Link from "next/link";
 import type { Service } from "@/lib/site-data";
+import { PhotoFrame } from "@/components/ui/PhotoFrame";
+import { ROOMS } from "@/lib/rooms";
+import { cn } from "@/lib/cn";
 
-const ICONS: Record<string, React.ReactNode> = {
-  "fire-damage-restoration": (
-    <path d="M12 3s-4 4-4 8a4 4 0 008 0c0-1-.5-2-1-2.5.5 2-1 3-1.5 1.5-.5 1.5 1 2 .5 3.5A4 4 0 018 12c0 2.5 2 4.5 4 4.5s4-2 4-4.5c0-4-4-9-4-9z" />
-  ),
-  "water-damage-restoration": (
-    <path d="M12 3s6 7 6 11.5a6 6 0 01-12 0C6 10 12 3 12 3z" />
-  ),
-  "flood-damage-recovery": (
-    <path d="M3 17c1.5 1.3 3 1.3 4.5 0s3-1.3 4.5 0 3 1.3 4.5 0 3-1.3 4.5 0M3 12c1.5 1.3 3 1.3 4.5 0s3-1.3 4.5 0 3 1.3 4.5 0 3-1.3 4.5 0M6 7c2-2 4-3 6-3s4 1 6 3" />
-  ),
-  "mold-remediation": (
-    <path d="M12 3a3 3 0 013 3c0 1-.5 1.5-1 2 1 .3 2 1.3 2 2.5A3 3 0 0113 13.5M12 3a3 3 0 00-3 3c0 1 .5 1.5 1 2-1 .3-2 1.3-2 2.5A3 3 0 0011 13.5m1-10.5v18" />
-  ),
-  "asbestos-abatement": (
-    <path d="M4 20l8-14 8 14H4z M9 20l3-5 3 5" />
-  ),
-};
+/** Column widths per row, so no two neighbouring rows match. */
+const COLUMNS = [
+  "lg:grid-cols-[7fr_6fr] xl:grid-cols-[8fr_4fr]",
+  "lg:grid-cols-[6fr_6fr]",
+  "lg:grid-cols-[7fr_6fr] xl:grid-cols-[7fr_5fr]",
+  "lg:grid-cols-[6fr_7fr] xl:grid-cols-[5fr_8fr]",
+  "lg:grid-cols-[7fr_6fr] xl:grid-cols-[9fr_5fr]",
+];
 
-export function ServiceCard({ service }: { service: Service }) {
+/** One full-width service row. Odd rows put the photo on the right. */
+export function ServiceCard({ service, index }: { service: Service; index: number }) {
+  const flip = index % 2 === 1;
+
   return (
     <Link
       href={`/services/${service.slug}`}
-      className="hover-lift group flex flex-col rounded-xl border border-line bg-paper p-6"
+      className={cn("group grid border-b border-line", COLUMNS[index])}
     >
-      <span className="flex h-11 w-11 items-center justify-center rounded-full bg-paper-deep text-ink">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          {ICONS[service.slug]}
-        </svg>
-      </span>
-      <h3 className="mt-4 font-display text-[19px] font-bold text-ink">
-        {service.name}
-      </h3>
-      <p className="mt-2 flex-1 text-[15px] leading-[1.6] text-ink-soft">
-        {service.shortDescription}
-      </p>
-      <span className="mt-4 inline-flex items-center gap-1 text-[15px] font-semibold text-ink">
-        Learn More
-        <span aria-hidden="true" className="transition-transform duration-150 ease-out group-hover:translate-x-0.5">
-          →
+      <PhotoFrame
+        photo={ROOMS[service.slug].room}
+        sizes="(min-width: 1024px) 65vw, 100vw"
+        priority={index === 0}
+        className={cn("aspect-[3/2] lg:aspect-auto lg:min-h-[26rem]", flip && "lg:order-2")}
+      />
+      <div className="reveal flex flex-col justify-center px-6 py-10 md:px-10 lg:py-16">
+        <h2 className="t-section">{service.name}</h2>
+        <p className="t-lead mt-4 max-w-[36ch] text-ink-soft">{service.shortDescription}</p>
+        <span className="mt-8 inline-flex items-center gap-2 font-semibold underline-offset-4 group-hover:underline">
+          Learn More
+          <span aria-hidden="true" className="transition-transform duration-200 ease-out group-hover:translate-x-1">
+            →
+          </span>
         </span>
-      </span>
+      </div>
     </Link>
   );
 }

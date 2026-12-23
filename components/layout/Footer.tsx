@@ -15,36 +15,49 @@ export function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="on-dark bg-night text-text-on-night">
-      <div className="mx-auto max-w-[1280px] px-6 py-16 md:px-8 md:py-20">
-        <div className="grid grid-cols-1 gap-10 md:grid-cols-4">
-          <div className="md:col-span-1">
-            <p className="font-display text-lg font-bold">{COMPANY_NAME}</p>
-            <p className="mt-2 text-[15px] leading-[1.6] text-text-on-night-soft">
+    <footer className="on-dark border-t border-line-dark bg-night text-text-on-night">
+      <div className="mx-auto max-w-[1280px] px-6 pb-28 pt-16 md:px-8 md:pb-8 md:pt-24">
+        {/* The number across the full width, sized from its own box. */}
+        <div data-call-redundant className="@container">
+          <p className="font-display font-bold">Contact</p>
+          <a
+            href={PHONE_TEL}
+            className="mt-3 inline-block whitespace-nowrap font-display text-[13cqw] font-bold leading-[1] tracking-[-0.03em] tabular-nums underline-offset-[0.12em] hover:underline"
+          >
+            {PHONE_DISPLAY}
+          </a>
+          <p className="mt-2 text-[15px] text-text-on-night-soft">Available 24/7 · 365 days a year</p>
+        </div>
+
+        <div className="mt-12 grid gap-12 border-t border-line-dark pt-10 lg:grid-cols-[5fr_6fr]">
+          <div>
+            <p className="font-display text-2xl font-bold">{COMPANY_NAME}</p>
+            <p className="mt-3 max-w-[36ch] text-[15px] text-text-on-night-soft">
               Fire, water, flood, mold, and asbestos restoration for the NYC
               tri-state area — on call 24/7/365.
             </p>
           </div>
 
-          <FooterColumn title="Services" links={FOOTER_SERVICE_LINKS} />
-          <FooterColumn title="Service Areas" links={FOOTER_AREA_LINKS} />
-
-          <div>
-            <p className="text-[13px] font-semibold uppercase tracking-wide text-text-on-night-soft">
-              Contact
-            </p>
-            <ul className="mt-4 flex flex-col gap-2 text-[15px]">
-              <li>
-                <a href={PHONE_TEL} className="font-semibold tabular-nums text-text-on-night hover:underline">
-                  {PHONE_DISPLAY}
-                </a>
-              </li>
-              <li className="text-text-on-night-soft">Available 24/7 · 365 days a year</li>
+          <nav aria-label="Services">
+            <p className="font-display font-bold">Services</p>
+            <ul className="mt-3 gap-x-8 sm:columns-2">
+              {FOOTER_SERVICE_LINKS.map((link) => (
+                <FooterLink key={link.href} {...link} />
+              ))}
             </ul>
-          </div>
+          </nav>
         </div>
 
-        <div className="mt-14 flex flex-col gap-2 border-t border-line-dark pt-6 text-[13px] text-text-on-night-soft md:flex-row md:items-center md:justify-between">
+        <nav aria-label="Service Areas" className="mt-10 border-t border-line-dark pt-6">
+          <p className="font-display font-bold">Service Areas</p>
+          <ul className="mt-3 flex flex-wrap gap-x-8">
+            {FOOTER_AREA_LINKS.map((link) => (
+              <FooterLink key={link.href} {...link} />
+            ))}
+          </ul>
+        </nav>
+
+        <div className="mt-12 flex flex-col items-start gap-2 border-t border-line-dark pt-6 text-[13px] text-text-on-night-soft">
           <p>
             {COMPANY_NAME} © {year}
           </p>
@@ -62,27 +75,12 @@ export function Footer() {
   );
 }
 
-function FooterColumn({
-  title,
-  links,
-}: {
-  title: string;
-  links: { href: string; label: string }[];
-}) {
+function FooterLink({ href, label }: { href: string; label: string }) {
   return (
-    <div>
-      <p className="text-[13px] font-semibold uppercase tracking-wide text-text-on-night-soft">
-        {title}
-      </p>
-      <ul className="mt-4 flex flex-col gap-2 text-[15px]">
-        {links.map((link) => (
-          <li key={link.href}>
-            <Link href={link.href} className="text-text-on-night-soft hover:text-text-on-night hover:underline">
-              {link.label}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </div>
+    <li className="break-inside-avoid py-1 text-[15px]">
+      <Link href={href} className="inline-flex items-center text-text-on-night-soft hover:text-text-on-night hover:underline">
+        {label}
+      </Link>
+    </li>
   );
 }

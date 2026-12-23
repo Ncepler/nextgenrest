@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { PageIntro } from "@/components/sections/PageIntro";
 import { Accordion, type AccordionItem } from "@/components/ui/Accordion";
+import { PhotoFrame } from "@/components/ui/PhotoFrame";
 import { JsonLd } from "@/components/JsonLd";
-import { SITE_URL } from "@/lib/site-data";
+import { PHONE_DISPLAY, PHONE_TEL, SITE_URL } from "@/lib/site-data";
+import { ROOMS } from "@/lib/rooms";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
@@ -75,8 +77,15 @@ export default function FaqPage() {
       <PageIntro h1="Frequently Asked Questions">
         Answers to what homeowners usually want to know before they call.
       </PageIntro>
-      <section className="mx-auto max-w-[820px] px-6 py-20 md:px-8 md:py-28">
+      <section className="mx-auto grid max-w-[1280px] gap-14 px-6 py-16 md:px-8 md:py-28 lg:grid-cols-[8fr_3fr] lg:gap-20">
         <Accordion items={faqs} />
+        <aside data-call-redundant className="max-w-[320px]">
+          <PhotoFrame photo={ROOMS["fire-damage-restoration"].detail} sizes="320px" className="aspect-[4/5] rounded-xl" />
+          <a href={PHONE_TEL} className="mt-5 block font-display text-3xl font-bold tabular-nums underline-offset-8 hover:underline">
+            {PHONE_DISPLAY}
+          </a>
+          <p className="mt-1 text-ink-soft">Available 24/7 · 365 days a year</p>
+        </aside>
       </section>
     </>
   );

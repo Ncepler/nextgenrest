@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
 import { PageIntro } from "@/components/sections/PageIntro";
 import { InsuranceValueStrip } from "@/components/sections/InsuranceValueStrip";
-import { Reveal } from "@/components/ui/Reveal";
-import { Body } from "@/components/ui/Typography";
-import { Button } from "@/components/ui/Button";
+import { CallBand } from "@/components/ui/CallBand";
 import { JsonLd } from "@/components/JsonLd";
-import { PHONE_DISPLAY, PHONE_TEL, SITE_URL } from "@/lib/site-data";
+import { PHONE_DISPLAY, SITE_URL } from "@/lib/site-data";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
@@ -56,42 +54,31 @@ export default function InsuranceClaimsPage() {
         entitled to.
       </PageIntro>
 
-      <section className="mx-auto max-w-[1280px] px-6 py-20 md:px-8 md:py-28">
-        <Reveal>
-          <InsuranceValueStrip className="mb-16" />
-        </Reveal>
+      {/* Three steps that walk down and across the page. */}
+      <section className="mx-auto max-w-[1280px] px-6 py-20 md:px-8 md:py-32">
+        {sections.map((s, i) => (
+          <div
+            key={s.h2}
+            className={`reveal max-w-[46rem] border-t-2 border-ink py-8 md:py-12 ${["", "lg:ml-[18%]", "lg:ml-[36%]"][i]}`}
+          >
+            <h2 className="t-section">{s.h2}</h2>
+            <p className="t-lead mt-5 max-w-[52ch] text-ink-soft">{s.body}</p>
+          </div>
+        ))}
+      </section>
 
-        {/* Three numbered columns — the badge treatment is this page's own
-            visual signature, distinct from the diptych on Renovation and
-            the icon cards on Service Areas. */}
-        <div className="grid gap-10 border-t border-line pt-14 md:grid-cols-3 md:gap-12">
-          {sections.map((s, i) => (
-            <Reveal key={s.h2} delay={i * 0.08}>
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-paper-deep font-body text-[13px] font-semibold tabular-nums text-ink-soft">
-                {String(i + 1).padStart(2, "0")}
-              </span>
-              <h2 className="mt-4 font-display text-[22px] font-bold leading-[1.1] tracking-[-0.01em] text-ink md:text-[26px]">
-                {s.h2}
-              </h2>
-              <Body className="mt-3 text-ink-soft">{s.body}</Body>
-            </Reveal>
-          ))}
+      <section className="mx-auto max-w-[1280px] px-6 pb-20 md:px-8 md:pb-28">
+        <div className="reveal">
+          <InsuranceValueStrip />
         </div>
       </section>
 
-      {/* data-call-redundant: this band is already one large call CTA, so
-          the sticky mobile call bar hides while it's in view. */}
-      <section data-call-redundant className="on-dark bg-night py-16 md:py-20">
-        <div className="mx-auto flex max-w-[1280px] flex-col items-center gap-6 px-6 text-center md:px-8">
-          <Body className="max-w-xl text-text-on-night-soft">
-            Already dealing with an insurance headache? Call {PHONE_DISPLAY}{" "}
-            and let us take it from here.
-          </Body>
-          <Button href={PHONE_TEL} variant="primary">
-            Call Now: {PHONE_DISPLAY}
-          </Button>
-        </div>
-      </section>
+      <CallBand>
+        <p className="t-section max-w-[34ch]">
+          Already dealing with an insurance headache? Call {PHONE_DISPLAY} and
+          let us take it from here.
+        </p>
+      </CallBand>
     </>
   );
 }

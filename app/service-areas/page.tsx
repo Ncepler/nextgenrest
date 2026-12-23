@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
 import { PageIntro } from "@/components/sections/PageIntro";
-import { Reveal } from "@/components/ui/Reveal";
-import { Body } from "@/components/ui/Typography";
 import { JsonLd } from "@/components/JsonLd";
 import { SERVICE_AREAS, SITE_URL } from "@/lib/site-data";
 import { pageMetadata } from "@/lib/seo";
@@ -38,44 +36,23 @@ export default function ServiceAreasPage() {
         Connecticut, day or night.
       </PageIntro>
 
-      {/* A card grid, one per region — no map (deliberate). Anchor ids on
-          each card must stay exactly as the footer's region links expect:
-          nyc-boroughs, long-island, westchester, new-jersey, connecticut. */}
-      <section className="mx-auto max-w-[1280px] px-6 py-20 md:px-8 md:py-28">
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {SERVICE_AREAS.map((area, i) => (
-            <Reveal key={area.id} delay={i * 0.05}>
-              <div
-                id={area.id}
-                className="flex h-full scroll-mt-28 flex-col rounded-xl border border-line bg-paper p-7"
-              >
-                <span
-                  aria-hidden="true"
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-paper-deep text-ink"
-                >
-                  <svg
-                    width="18"
-                    height="18"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.8"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path d="M12 21s7-7.5 7-12a7 7 0 10-14 0c0 4.5 7 12 7 12z" />
-                    <circle cx="12" cy="9" r="2.5" />
-                  </svg>
-                </span>
-                <h2 className="mt-4 font-display text-[20px] font-bold leading-[1.15] tracking-[-0.01em] text-ink md:text-[22px]">
-                  {area.name}
-                </h2>
-                <Body className="mt-2 text-ink-soft">{area.blurb}</Body>
-              </div>
-            </Reveal>
-          ))}
-        </div>
+      {/* One oversized name per region, swinging from side to side. No map
+          (deliberate). The anchor ids are what the footer and home link to. */}
+      <section className="overflow-clip">
+        {SERVICE_AREAS.map((area, i) => (
+          <div
+            key={area.id}
+            id={area.id}
+            className="scroll-mt-20 border-b border-line py-12 target:bg-paper-deep md:py-16"
+          >
+            <div className={`reveal mx-auto max-w-[1280px] px-6 md:px-8 ${i % 2 ? "text-right" : ""}`}>
+              <h2 className="font-display text-[clamp(2.25rem,7vw,6.5rem)] font-bold leading-[1] tracking-[-0.035em]">
+                {area.name}
+              </h2>
+              <p className="t-lead mt-4 text-ink-soft">{area.blurb}</p>
+            </div>
+          </div>
+        ))}
       </section>
     </>
   );

@@ -62,7 +62,7 @@ export function BeforeAfterSlider({ before, after }: { before: JobPhoto; after: 
   return (
     <div
       ref={containerRef}
-      className="relative aspect-[4/3] w-full touch-none overflow-hidden rounded-2xl border border-line shadow-soft select-none md:aspect-[16/10]"
+      className="relative aspect-[4/3] w-full touch-none overflow-clip rounded-2xl border border-line shadow-soft select-none md:aspect-[16/10]"
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}

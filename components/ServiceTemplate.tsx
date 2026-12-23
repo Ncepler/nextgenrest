@@ -1,167 +1,117 @@
-"use client";
-
 import Link from "next/link";
-import { motion, useReducedMotion } from "framer-motion";
+import "@/app/inner.css";
 import type { Service } from "@/lib/site-data";
 import { PHONE_DISPLAY, PHONE_TEL, SERVICES } from "@/lib/site-data";
 import { Button } from "@/components/ui/Button";
-import { H1, H2, Lead, Body, Small } from "@/components/ui/Typography";
-import { Reveal } from "@/components/ui/Reveal";
+import { CallBand } from "@/components/ui/CallBand";
+import { PhotoFrame } from "@/components/ui/PhotoFrame";
 import { BeforeAfterSlider } from "@/components/ui/BeforeAfterSlider";
+import { PageIntro } from "@/components/sections/PageIntro";
 import { InsuranceValueStrip } from "@/components/sections/InsuranceValueStrip";
 import { JOBS } from "@/lib/jobs";
-import { EASE_OUT } from "@/lib/motion";
+import { ROOMS } from "@/lib/rooms";
 
 /**
- * A checklist tick that draws itself once as it enters view (state
- * indication / explanation of what's covered) — occasional-frequency, since
- * a visitor sees "What's Included" once per page visit, so it's within the
- * "no animation on anything 100+/day" budget. `pathLength` is Framer
- * Motion's built-in stroke-dasharray/-dashoffset draw: 0 is fully hidden,
- * 1 is fully drawn. Reduced motion skips the draw and shows a static check.
- */
-function CheckTick({ index, reduceMotion }: { index: number; reduceMotion: boolean }) {
-  if (reduceMotion) {
-    return (
-      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path d="M5 13l4 4L19 7" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    );
-  }
-
-  return (
-    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <motion.path
-        d="M5 13l4 4L19 7"
-        stroke="currentColor"
-        strokeWidth="2.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        initial={{ pathLength: 0 }}
-        whileInView={{ pathLength: 1 }}
-        viewport={{ once: true, amount: 0.6 }}
-        transition={{ duration: 0.3, ease: EASE_OUT, delay: index * 0.04 }}
-      />
-    </svg>
-  );
-}
-
-/**
- * Shared template for the 5 /services/* pages (CLAUDE.md §8) — per-service
- * copy comes in as data, layout and components are identical across all
- * five so they stay visually and structurally consistent. Six sections,
- * each a distinct layout skeleton so no two adjacent bands read the same:
- * night hero -> paper checklist(+slider) -> paper-deep insurance band ->
- * quiet cross-nav row -> night closing call band.
+ * Shared template for the 5 /services/* pages (CLAUDE.md §8). Copy comes in as
+ * data. A server component: nothing on it depends on JavaScript to be seen.
  */
 export function ServiceTemplate({ service }: { service: Service }) {
-  const reduceMotion = useReducedMotion() ?? false;
   const jobPair = JOBS.find((j) => j.serviceSlug === service.slug);
   const otherServices = SERVICES.filter((s) => s.slug !== service.slug);
+  const rooms = ROOMS[service.slug];
 
   return (
     <>
-      {/* 1. Night hero band. Extra top clearance (beyond the usual
-          py-20/28) so H1 isn't covered by the fixed Header above it. */}
-      <section className="on-dark bg-night pb-20 pt-36 md:pb-28 md:pt-44">
-        <div className="mx-auto max-w-[1280px] px-6 md:px-8">
-          <Reveal>
-            <H1 className="max-w-2xl text-text-on-night">{service.h1}</H1>
-            <Lead className="mt-5 max-w-2xl text-text-on-night-soft">{service.intro}</Lead>
-            <div className="mt-8 flex flex-wrap gap-4">
-              <Button href={PHONE_TEL} variant="primary">
-                Call Now: {PHONE_DISPLAY}
-              </Button>
-              <Button href="/contact" variant="outline">
-                Get Emergency Help
-              </Button>
-            </div>
-          </Reveal>
-        </div>
-      </section>
+      <PageIntro
+        h1={service.h1}
+        photo={rooms.room}
+        actions={
+          <>
+            <Button href={PHONE_TEL} variant="primary">
+              Call Now: {PHONE_DISPLAY}
+            </Button>
+            <Button href="/contact" variant="outline">
+              Get Emergency Help
+            </Button>
+          </>
+        }
+      >
+        {service.intro}
+      </PageIntro>
 
-      {/* 2 & 3. What's Included checklist on paper, with the before/after
-          slider alongside it when a real job pair exists for this
-          service. No job pair yet -> no reserved space, nothing renders. */}
-      <section className="bg-paper py-20 md:py-28">
-        <div className="mx-auto max-w-[1280px] px-6 md:px-8">
-          <div className={jobPair ? "grid gap-12 md:grid-cols-2 md:items-start" : "mx-auto max-w-2xl"}>
-            <Reveal>
-              <H2>What&apos;s Included</H2>
-              <ul className="mt-6 flex flex-col gap-3">
-                {service.included.map((item, i) => (
-                  <li key={item} className="flex items-start gap-3">
-                    <span
-                      aria-hidden="true"
-                      className="mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-ink/10 text-ink"
-                    >
-                      <CheckTick index={i} reduceMotion={reduceMotion} />
-                    </span>
-                    <Body className="text-ink-soft">{item}</Body>
-                  </li>
-                ))}
-              </ul>
-              {service.note && <Small className="mt-6 block italic text-ink-soft">{service.note}</Small>}
-            </Reveal>
-
-            {jobPair && (
-              <Reveal delay={0.1}>
-                <p className="mb-6 font-display text-[22px] font-semibold leading-[1.15] md:text-[26px]">
-                  See the Difference
-                </p>
-                <BeforeAfterSlider before={jobPair.before} after={jobPair.after} />
-              </Reveal>
-            )}
+      {/* What's included: a close detail hung low on the left, the list as
+          large ruled lines on the right. */}
+      <section className="bg-paper py-20 md:py-32">
+        <div className="mx-auto grid max-w-[1280px] gap-12 px-6 md:px-8 lg:grid-cols-[4fr_7fr] lg:gap-20">
+          <div className="order-2 self-end lg:order-1">
+            <PhotoFrame
+              photo={rooms.detail}
+              sizes="(min-width: 1024px) 420px, 100vw"
+              className="aspect-[4/3] max-w-[420px] rounded-xl lg:aspect-[4/5]"
+            />
+          </div>
+          <div className="order-1 lg:order-2">
+            <h2 className="t-section">What&apos;s Included</h2>
+            <ul className="mt-10 border-t border-ink/80">
+              {service.included.map((item) => (
+                <li key={item} className="flex items-center gap-5 border-b border-line py-5 md:py-6">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="wipe shrink-0">
+                    <path d="M4 13l5 5L20 6" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                  <span className="font-display text-[clamp(1.25rem,1.4vw+0.75rem,2rem)] font-semibold leading-[1.2] tracking-[-0.01em]">
+                    {item}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            {service.note && <p className="mt-6 max-w-[56ch] text-[15px] italic text-ink-soft">{service.note}</p>}
           </div>
         </div>
       </section>
 
-      {/* 4. Insurance pull-quote band — a hairline seam plus a centered,
-          single-card layout distinguish it from the 2-column checklist
-          above, featuring the shared trust callout larger and centered.
-          No new color: ember and lamp stay off-limits here, exactly as
-          InsuranceValueStrip already handles it. */}
-      <section className="border-t border-line bg-paper py-16 md:py-20">
-        <div className="mx-auto max-w-[1280px] px-6 md:px-8">
-          <Reveal>
-            <InsuranceValueStrip className="mx-auto max-w-3xl" />
-          </Reveal>
+      {/* Renders only when a real job pair exists (lib/jobs.ts). */}
+      {jobPair && (
+        <section className="bg-paper pb-20 md:pb-28">
+          <div className="mx-auto max-w-[960px] px-6 md:px-8">
+            <h2 className="t-section mb-8">See the Difference</h2>
+            <BeforeAfterSlider before={jobPair.before} after={jobPair.after} />
+          </div>
+        </section>
+      )}
+
+      <section className="bg-paper pb-20 md:pb-28">
+        <div className="reveal mx-auto max-w-[1280px] px-6 md:px-8">
+          <InsuranceValueStrip />
         </div>
       </section>
 
-      {/* 5. Compact cross-navigation to the other 4 service pages — quiet
-          and secondary, not the Home page's large numbered ServiceIndex.
-          Plain flat links, no ember/lamp. */}
-      <section className="bg-paper-deep py-14 md:py-16">
+      {/* The other four services as a stepped run of large links. */}
+      <section className="bg-paper-deep py-16 md:py-24">
         <div className="mx-auto max-w-[1280px] px-6 md:px-8">
-          <Small className="font-semibold uppercase tracking-wide text-ink-soft">
-            Other Services
-          </Small>
-          <nav aria-label="Other services" className="mt-4 flex flex-wrap gap-x-8 gap-y-3">
-            {otherServices.map((s) => (
+          <h2 className="font-display text-xl font-bold">Other Services</h2>
+          <nav aria-label="Other services" className="mt-6">
+            {otherServices.map((s, i) => (
               <Link
                 key={s.slug}
                 href={`/services/${s.slug}`}
-                className="font-body text-[15px] font-semibold text-ink underline-offset-4 hover:underline"
+                style={{ "--step": `${i * 9}%` } as React.CSSProperties}
+                className="group flex items-center gap-4 py-2 font-display text-[clamp(1.5rem,3.4vw,3.25rem)] font-bold leading-[1.15] tracking-[-0.02em] md:ml-[var(--step)]"
               >
-                {s.name}
+                <span className="underline decoration-transparent decoration-2 underline-offset-8 group-hover:decoration-ink">
+                  {s.name}
+                </span>
+                <span aria-hidden="true" className="transition-transform duration-200 ease-out group-hover:translate-x-2">
+                  →
+                </span>
               </Link>
             ))}
           </nav>
         </div>
       </section>
 
-      {/* 6. Closing call band. data-call-redundant hides the sticky mobile
-          call bar while this band (already one large call affordance) is
-          in view — see components/layout/MobileCallBar.tsx. */}
-      <section data-call-redundant className="on-dark bg-night py-16 md:py-20">
-        <div className="mx-auto flex max-w-[1280px] flex-col items-center gap-6 px-6 text-center md:px-8">
-          <H2 className="max-w-xl text-text-on-night">Every Hour Matters With {service.name}</H2>
-          <Button href={PHONE_TEL} variant="primary">
-            Call Now: {PHONE_DISPLAY}
-          </Button>
-        </div>
-      </section>
+      <CallBand>
+        <h2 className="t-section max-w-[28ch]">Every Hour Matters With {service.name}</h2>
+      </CallBand>
     </>
   );
 }
