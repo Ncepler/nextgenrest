@@ -6,6 +6,7 @@ import { ServiceIndex } from "@/components/sections/ServiceIndex";
 import { RegionAnchors } from "@/components/sections/RegionAnchors";
 import { ClosingCtaBanner } from "@/components/sections/ClosingCtaBanner";
 import { pageMetadata } from "@/lib/seo";
+import "./home.css";
 
 export const metadata: Metadata = pageMetadata({
   title: "Fire, Water, Flood, Mold & Asbestos Restoration — NYC Tri-State",

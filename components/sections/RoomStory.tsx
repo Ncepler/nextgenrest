@@ -1,175 +1,108 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import Image from "next/image";
 import heroImage from "@/public/images/hero.png";
-import { cn } from "@/lib/cn";
 
-type Beat = {
-  eyebrow: string;
-  heading: string;
-  body: string;
-  featured?: string;
-};
+type Beat = { heading: string; body: string; featured?: string };
 
 const BEATS: Beat[] = [
   {
-    eyebrow: "01",
     heading: "What We Do",
     body: "Property damage doesn't schedule itself around your calendar, so we don't either. Next Generation Restoration responds around the clock to fire, smoke, water, flood, mold, and asbestos emergencies across the New York metro area, working to bring every home and business we touch back to the condition it was in before disaster struck — or better.",
   },
   {
-    eyebrow: "02",
     heading: "The Difference Is How We Handle the Whole Job",
     featured: "We deal with your insurance company so you don't have to.",
     body: "Restoration is only half the work. The other half is the insurance company, and that's where most homeowners get stuck. We take that burden off your plate — managing claims, handling adjuster communication, and pushing for every dollar of coverage you're owed — so you can focus on your family, not paperwork.",
   },
   {
-    eyebrow: "03",
     heading: "Recovery Can Also Be a Fresh Start",
     body: "Once the damage is handled, you're left with a choice: put everything back exactly as it was, or use the moment to make it better. Our design and renovation team can turn a restoration project into a real upgrade — refreshed layouts, updated finishes, a space that works better than it did before the damage ever happened.",
   },
 ];
 
-// overlay opacity per beat: near-black monochrome -> half color -> full color
-const OVERLAY_OPACITY = [0.92, 0.55, 0];
-const GLOW_OPACITY = [0, 0.3, 1];
+/* Where each lamp sits in hero.png, and the slice of the entry it fades in over.
+   The last layer is the whole room. */
+const LAYERS: { mask?: string; from: number; to: number }[] = [
+  { mask: "radial-gradient(17% 34% at 22.2% 45%, #000 25%, transparent 100%)", from: 0.3, to: 0.42 },
+  { mask: "radial-gradient(12% 26% at 30.9% 46%, #000 25%, transparent 100%)", from: 0.46, to: 0.58 },
+  { mask: "radial-gradient(24% 52% at 49.6% 21%, #000 20%, transparent 100%)", from: 0.62, to: 0.74 },
+  { from: 0.78, to: 0.98 },
+];
+/* A step's marker lights with these progress values. */
+const STEP_AT = [0.3, 0.62, 0.95];
 
 /**
- * "The room comes back" — the site's one signature scroll device. The same
- * hero photo stays sticky in view while an overlay's opacity/color maps to
- * three beats of the site's existing copy, so the room itself visually
- * "restores" as the visitor reads. Purpose: explanation (rare tier, so the
- * longer 700-900ms crossfade is within budget). Beats are driven by
- * IntersectionObserver sentinels, not continuous scroll math — native
- * scroll only, no scroll-jacking. Only opacity animates (composited);
- * nothing here moves the image itself.
+ * "The room comes back". Words on a dark column, the photo in a tall frame.
+ * The lamps come on one at a time as the section scrolls into view and the
+ * room is fully lit when it fills the screen. No pinning. Server render, no
+ * JavaScript and reduced motion are all the fully lit room.
  */
 export function RoomStory() {
-  const [active, setActive] = useState(0);
-  const sentinelRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const ref = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    const sentinels = sentinelRefs.current.filter((el): el is HTMLDivElement => !!el);
-    if (sentinels.length === 0) return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            const index = Number(entry.target.getAttribute("data-beat-index"));
-            setActive(index);
-          }
-        }
-      },
-      { threshold: 0, rootMargin: "-45% 0px -45% 0px" },
-    );
-    sentinels.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
+    const root = ref.current;
+    if (!root) return;
+    const layers = root.querySelectorAll<HTMLElement>("[data-lamp]");
+    const steps = root.querySelectorAll<HTMLElement>("[data-step]");
+    const frame = root.querySelector<HTMLElement>("[data-frame]")!;
+    const motion = window.matchMedia("(prefers-reduced-motion: no-preference)");
+    const wide = window.matchMedia("(min-width: 1024px)");
+
+    const update = () => {
+      // Stacked layouts time the lamps to the photo itself; split ones to the
+      // section, which is one screen tall.
+      const target = wide.matches ? root : frame;
+      const rect = target.getBoundingClientRect();
+      const span = Math.min(window.innerHeight, rect.height);
+      const p = motion.matches ? (window.innerHeight - rect.top) / span : 1;
+      layers.forEach((el, i) => {
+        const { from, to } = LAYERS[i];
+        el.style.opacity = String(Math.min(1, Math.max(0, (p - from) / (to - from))));
+      });
+      steps.forEach((el, i) => el.toggleAttribute("data-lit", p >= STEP_AT[i]));
+    };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    motion.addEventListener("change", update);
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+      motion.removeEventListener("change", update);
+    };
   }, []);
 
+  const photo = <Image src={heroImage} alt="" fill sizes="(min-width: 1024px) 100vw, 180vw" />;
+
   return (
-    <section className="relative on-dark bg-night lg:h-[300vh]" aria-label="How we bring a property back">
-      <div className="sticky top-0 h-[40svh] w-full overflow-hidden lg:h-svh">
-        <Image
-          src={heroImage}
-          alt=""
-          aria-hidden="true"
-          fill
-          loading="lazy"
-          sizes="100vw"
-          className="object-cover"
-        />
-        <div
-          className="absolute inset-0 bg-night transition-opacity duration-700 ease-in-out motion-reduce:duration-200"
-          style={{ opacity: OVERLAY_OPACITY[active], mixBlendMode: "color" }}
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 transition-opacity duration-700 ease-in-out motion-reduce:duration-200"
-          style={{
-            opacity: GLOW_OPACITY[active],
-            background:
-              "radial-gradient(60% 60% at 70% 60%, rgba(242,195,107,0.35), transparent 70%)",
-          }}
-        />
-        {/* A constant, un-animated scrim behind the text column only — the
-            mood overlay above crossfades to fully transparent at beat 3
-            ("full color"), so this is what keeps the text legible against
-            whatever the photo underneath happens to be at that spot,
-            independent of which beat is active. */}
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 hidden lg:block"
-          style={{
-            background: "linear-gradient(100deg, rgba(11,18,32,0.6) 0%, rgba(11,18,32,0.3) 35%, transparent 60%)",
-          }}
-        />
-
-        {/* Desktop: text overlaid directly on the sticky image. */}
-        <div className="pointer-events-none absolute inset-0 hidden items-center lg:flex">
-          <div className="mx-auto w-full max-w-[1280px] px-8">
-            {BEATS.map((beat, i) => (
-              <div
-                key={beat.heading}
-                className={cn(
-                  "max-w-2xl transition-opacity duration-700 ease-in-out motion-reduce:duration-200",
-                  i === active ? "opacity-100" : "pointer-events-none absolute opacity-0",
-                )}
-              >
-                <span className="font-body text-[13px] font-semibold tabular-nums text-text-on-night-soft">
-                  {beat.eyebrow} / 03
-                </span>
-                <h2 className="mt-3 font-display text-[clamp(1.75rem,3vw+1rem,2.75rem)] font-bold leading-[1.05] tracking-[-0.02em] text-text-on-night">
-                  {beat.heading}
-                </h2>
-                {beat.featured && (
-                  <p className="mt-5 font-display text-[clamp(1.5rem,2.4vw+1rem,2.25rem)] font-bold leading-[1.15] text-lamp">
-                    {beat.featured}
-                  </p>
-                )}
-                <p className="mt-5 max-w-[54ch] text-[17px] leading-[1.6] text-text-on-night-soft">
-                  {beat.body}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* Desktop: invisible sentinels the observer watches, one per beat. */}
-      <div className="absolute inset-0 hidden lg:block" aria-hidden="true">
-        {BEATS.map((beat, i) => (
-          <div
-            key={beat.heading}
-            ref={(el) => {
-              sentinelRefs.current[i] = el;
-            }}
-            data-beat-index={i}
-            className="h-svh"
-          />
-        ))}
-      </div>
-
-      {/* Mobile: the same copy in plain stacked flow beneath the short
-          sticky panel, on an opaque night-2 background — no overlay text,
-          no crossfade needed since nothing competes for the same space. */}
-      <div className="bg-night-2 lg:hidden">
+    <section ref={ref} className="room on-dark bg-night" aria-label="How we bring a property back">
+      <ol className="room-words">
         {BEATS.map((beat) => (
-          <div key={beat.heading} className="px-6 py-14">
-            <span className="font-body text-[13px] font-semibold text-text-on-night-soft">
-              {beat.eyebrow} / 03
-            </span>
-            <h2 className="mt-3 font-display text-[clamp(1.75rem,7vw,2.5rem)] font-bold leading-[1.05] tracking-[-0.02em] text-text-on-night">
-              {beat.heading}
-            </h2>
-            {beat.featured && (
-              <p className="mt-5 font-display text-[1.5rem] font-bold leading-[1.15] text-lamp">
-                {beat.featured}
-              </p>
-            )}
-            <p className="mt-5 text-[16px] leading-[1.6] text-text-on-night-soft">{beat.body}</p>
-          </div>
+          <li key={beat.heading} data-step data-lit="">
+            <h2>{beat.heading}</h2>
+            {beat.featured && <p className="room-featured">{beat.featured}</p>}
+            <p className="room-body">{beat.body}</p>
+          </li>
         ))}
+      </ol>
+
+      <div className="room-frame" data-frame role="img" aria-label="A living room at dusk with its lamps lit">
+        <div className="room-canvas" aria-hidden="true">
+          <div className="room-dark">{photo}</div>
+          {LAYERS.map((layer) => (
+            <div
+              key={layer.from}
+              data-lamp
+              className="room-layer"
+              style={layer.mask ? { maskImage: layer.mask, WebkitMaskImage: layer.mask } : undefined}
+            >
+              {photo}
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );
