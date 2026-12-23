@@ -17,12 +17,12 @@ export function Footer() {
   return (
     <footer className="on-dark border-t border-line-dark bg-night text-text-on-night">
       <div className="mx-auto max-w-[1280px] px-6 pb-28 pt-16 md:px-8 md:pb-8 md:pt-24">
-        {/* The number across the full width, sized from its own box. */}
-        <div data-call-redundant className="@container">
+        {/* Modest on purpose: the block above the footer already shows it huge. */}
+        <div data-call-redundant>
           <p className="font-display font-bold">Contact</p>
           <a
             href={PHONE_TEL}
-            className="mt-3 inline-block whitespace-nowrap font-display text-[13cqw] font-bold leading-[1] tracking-[-0.03em] tabular-nums underline-offset-[0.12em] hover:underline"
+            className="mt-3 inline-block whitespace-nowrap font-display text-4xl md:text-5xl font-bold leading-[1] tracking-[-0.03em] tabular-nums underline-offset-[0.12em] hover:underline"
           >
             {PHONE_DISPLAY}
           </a>

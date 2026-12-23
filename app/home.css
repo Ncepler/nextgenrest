@@ -133,5 +133,5 @@
   .room-words { gap: 1.25rem; padding-block: 6rem 1.25rem; }
   .room-words h2 { font-size: 1.25rem; }
   .room-featured { font-size: 1.0625rem; }
-  .room-body { font-size: 0.875rem; line-height: 1.5; }
+  .room-body { font-size: 0.9375rem; line-height: 1.45; }
 }

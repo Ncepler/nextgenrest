@@ -122,7 +122,7 @@ function StillStage() {
         {/* Where the film will run, start on its first frame so nothing jumps. */}
         <source media="(min-width: 768px) and (prefers-reduced-motion: no-preference)" srcSet={first.srcSet} sizes="100vw" />
         <source media="(min-width: 768px)" srcSet={wide.srcSet} sizes="100vw" />
-        {/* eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text */}
+        {/* eslint-disable-next-line jsx-a11y/alt-text */}
         <img {...narrow} className="object-cover" />
       </picture>
       <Scrim />

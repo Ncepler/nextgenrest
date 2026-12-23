@@ -25,7 +25,7 @@ export type Room = { room: Photo; detail: Photo };
 export const ROOMS: Record<string, Room> = {
   "fire-damage-restoration": {
     room: { src: fireRoom, alt: "A living room with two lit lamps in front of a sunset window" },
-    detail: { src: fireDetail, alt: "Stacked stone wall beside a lit wall lamp at dusk" },
+    detail: { src: fireDetail, alt: "A lit amber lamp beside an armchair" },
   },
   "water-damage-restoration": {
     room: { src: waterRoom, alt: "A living room with a polished wood floor at sunset" },
@@ -33,11 +33,11 @@ export const ROOMS: Record<string, Room> = {
   },
   "flood-damage-recovery": {
     room: { src: floodRoom, alt: "A lamp-lit room with a wide dry wood floor at dusk" },
-    detail: { src: floodDetail, alt: "Close view of wood floorboards in warm light" },
+    detail: { src: floodDetail, alt: "A lit table lamp beside a sofa" },
   },
   "mold-remediation": {
     room: { src: moldRoom, alt: "A bright room framed by a wide doorway at sunset" },
-    detail: { src: moldDetail, alt: "A lit table lamp beside an armchair and window" },
+    detail: { src: moldDetail, alt: "An amber lamp and armchair beside a sunset window" },
   },
   "asbestos-abatement": {
     room: { src: asbestosRoom, alt: "Tall doors opening into a lit hall and sitting room" },
