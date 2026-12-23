@@ -118,33 +118,70 @@ a,
     box-shadow 150ms var(--ease-out);
 }
 
-/* Translucent nav material once scrolled past the hero. Falls back to a
-   solid background under reduced-transparency / low-contrast preferences
-   (apple-design §12/§14) since blur can't be guaranteed legible there. */
-.nav-material {
-  /* High enough alpha that the bar still reads as true night when it sits
-     directly over a light page (e.g. /services, which has no dark band
-     of its own) — at 0.72 the blur blended a light background in and
-     read as washed-out slate instead of navy. Still translucent enough
-     to keep the material/glass quality over a photo. */
-  background: rgba(11, 18, 32, 0.92);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  border-top: 1px solid rgba(255, 255, 255, 0.14);
+/* Type scale. Use these instead of one-off sizes.
+   t-title: inner page h1. t-section: section h2. t-huge: the oversized rows.
+   t-lead: the paragraph under a title. */
+@utility t-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(2.5rem, 5.2vw, 5rem);
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
 }
-@media (prefers-reduced-transparency: reduce) {
-  .nav-material {
-    background: var(--color-night);
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
+@utility t-section {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(2rem, 3.6vw + 0.5rem, 3.75rem);
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+@utility t-huge {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(2.5rem, 7.4vw, 7.5rem);
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+}
+@utility t-lead {
+  font-size: clamp(1.0625rem, 0.4vw + 1rem, 1.25rem);
+  line-height: 1.6;
+}
+
+/* One-time entrance for above-the-fold copy. CSS only, so it reads with
+   JavaScript off. */
+@media (prefers-reduced-motion: no-preference) {
+  .enter {
+    animation: enter 600ms var(--ease-out) var(--enter-delay, 0ms) backwards;
   }
 }
-@media (prefers-contrast: more) {
-  .nav-material {
-    background: var(--color-night);
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-    border-bottom: 1px solid var(--color-text-on-night);
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+/* Scroll-driven reveal and in-frame photo drift. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation: enter linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 30%;
+    }
+    .drift {
+      animation: drift linear both;
+      animation-timeline: view();
+    }
+  }
+}
+@keyframes drift {
+  from {
+    transform: translateY(-4.5%);
+  }
+  to {
+    transform: translateY(4.5%);
   }
 }
 

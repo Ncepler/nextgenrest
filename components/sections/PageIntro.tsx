@@ -1,24 +1,47 @@
 import { ReactNode } from "react";
-import { H1, Lead } from "@/components/ui/Typography";
-import { Reveal } from "@/components/ui/Reveal";
+import { PhotoFrame } from "@/components/ui/PhotoFrame";
+import type { Photo } from "@/lib/rooms";
 
-/** Shared dark intro band used at the top of every interior page. */
+/**
+ * Top of every inner page. Headlines run wide (two lines at most at 1440).
+ * With `photo`, the words sit beside a drifting frame that bleeds to the right
+ * edge; without it, the headline spans the page and the lead sits below, set
+ * to the right.
+ */
 export function PageIntro({
   h1,
   children,
+  photo,
+  actions,
 }: {
   h1: string;
   children: ReactNode;
+  photo?: Photo;
+  actions?: ReactNode;
 }) {
+  const lead = <p className="t-lead mt-6 max-w-[56ch] text-text-on-night-soft">{children}</p>;
+
+  if (photo) {
+    return (
+      <section className="on-dark grid bg-night pt-20 text-text-on-night lg:min-h-[78svh] lg:grid-cols-[1.15fr_0.85fr]">
+        <div className="flex flex-col justify-center px-6 py-14 md:px-8 lg:py-20 lg:pl-[max(2rem,calc((100vw-1280px)/2+2rem))] lg:pr-12">
+          <h1 className="t-title">{h1}</h1>
+          {lead}
+          {actions && <div className="mt-8 flex flex-wrap gap-4">{actions}</div>}
+        </div>
+        <PhotoFrame photo={photo} priority sizes="(min-width: 1024px) 45vw, 100vw" className="aspect-[4/3] lg:aspect-auto" />
+      </section>
+    );
+  }
+
   return (
-    // Extra top clearance (beyond the usual py-20/28) so H1 isn't covered
-    // by the fixed Header floating above it.
-    <section className="on-dark bg-night pb-20 pt-36 md:pb-28 md:pt-44">
+    <section className="on-dark bg-night pb-16 pt-36 text-text-on-night md:pb-24 md:pt-44">
       <div className="mx-auto max-w-[1280px] px-6 md:px-8">
-        <Reveal>
-          <H1 className="max-w-2xl text-text-on-night">{h1}</H1>
-          <Lead className="mt-5 max-w-2xl text-text-on-night-soft">{children}</Lead>
-        </Reveal>
+        <h1 className="t-title">{h1}</h1>
+        <div className="md:ml-[40%]">
+          {lead}
+          {actions && <div className="mt-8 flex flex-wrap gap-4">{actions}</div>}
+        </div>
       </div>
     </section>
   );

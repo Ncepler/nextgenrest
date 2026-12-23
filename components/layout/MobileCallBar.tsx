@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/Button";
 
 /**
  * Sticky mobile call bar — the single mobile call affordance (the header
- * carries no call button below `lg`). Slides in after 200px of scroll so
+ * carries no call button below `md`). Slides in after 200px of scroll so
  * the hero's own CTA gets the first click, and hides whenever a section
  * already carrying its own big call button is in view (the closing CTA
  * band, the footer) so two "Call Now" targets never compete on screen at
@@ -58,7 +58,7 @@ function Bar() {
   return (
     <div
       className={cn(
-        "mobile-call-bar fixed inset-x-0 bottom-0 z-50 bg-night p-3 transition-transform duration-300 ease-out lg:hidden",
+        "mobile-call-bar fixed inset-x-0 bottom-0 z-50 bg-night p-3 transition-transform duration-300 ease-out md:hidden",
         "pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))]",
         visible && !redundant ? "translate-y-0" : "translate-y-full",
       )}

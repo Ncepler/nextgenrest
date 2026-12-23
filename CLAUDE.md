@@ -203,7 +203,9 @@ this is explicitly a place to make the site feel expensive rather than templated
 - **Emergency banner pulse:** the top-of-page emergency strip ("24/7 Emergency Response —
   Call Now") gets a very subtle background pulse (opacity 100%→92%→100%, 2.4s loop,
   `ease-in-out`) — subtle enough to not look broken, present enough to read as "urgent, live."
-- No parallax, no full-page scroll-jacking, no autoplaying video with sound. This is a
+- Parallax is limited to gentle photo drift inside a frame and the one pinned services section
+  on Home (the hero film is the other pinned scene; never more than two). No full-page
+  scroll-jacking, no autoplaying video with sound. This is a
   service business a scared homeowner is visiting on a cracked phone screen — motion should
   feel premium and calm, never gimmicky.
 
