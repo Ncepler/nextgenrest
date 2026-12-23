@@ -5,24 +5,27 @@ const ITEMS = [
   "Fire / Water / Mold / Asbestos",
 ];
 
+function Row({ copy }: { copy?: boolean }) {
+  return (
+    <ul className={copy ? "proof-row proof-copy" : "proof-row"} aria-hidden={copy || undefined}>
+      {ITEMS.map((item) => (
+        <li key={item}>{item}</li>
+      ))}
+    </ul>
+  );
+}
+
 /**
- * Proof strip, directly under the hero — static text on night-2 with
- * hairline dividers. These are fixed claims, not a live count, so there is
- * nothing to animate and the server-rendered HTML is always the true,
- * final text.
+ * One line of large type under the hero, sliding slowly sideways (CSS only,
+ * home.css). Under reduced motion it wraps and holds still, all four readable.
+ * The second row is the seamless loop's copy, hidden from screen readers.
  */
 export function ProofStrip() {
   return (
-    <div className="on-dark bg-night-2">
-      <div className="mx-auto grid max-w-[1280px] grid-cols-1 divide-y divide-line-dark px-6 md:grid-cols-4 md:divide-x md:divide-y-0 md:px-8">
-        {ITEMS.map((item) => (
-          <p
-            key={item}
-            className="py-5 text-center font-body text-[14px] font-semibold tabular-nums text-text-on-night-soft md:py-7 md:text-[15px]"
-          >
-            {item}
-          </p>
-        ))}
+    <div className="proof bg-night-2 text-text-on-night">
+      <div className="proof-track">
+        <Row />
+        <Row copy />
       </div>
     </div>
   );
